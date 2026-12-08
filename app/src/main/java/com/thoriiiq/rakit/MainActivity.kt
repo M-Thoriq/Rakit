@@ -12,8 +12,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import android.graphics.Color
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.ui.tooling.preview.Preview
 import com.thoriiiq.rakit.ui.RakitApp
 import com.thoriiiq.rakit.ui.theme.RakitTheme

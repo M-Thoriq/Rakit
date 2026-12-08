@@ -34,4 +34,8 @@
     <string name="mini_app_color_green">Hijau</string>
     <string name="mini_app_color_blue">Biru</string>
     <string name="create_mini_app_submit">Buat MiniApp</string>
+
+    <!-- Home: showcase pengguna baru -->
+    <string name="showcase_create_title">Build your first mini app</string>
+    <string name="showcase_create_body">Tap + to snap blocks together and make your first card.</string>
 </resources>
