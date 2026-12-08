@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dipakai untuk window background supaya tidak ada flash putih saat start -->
+    <color name="rakit_cream">#FFFFF5EE</color>
+</resources>

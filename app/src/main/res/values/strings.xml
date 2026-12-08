@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Rakit</string>
+    <string name="brand_name">Rakit</string>
+
+    <!-- Intro -->
+    <string name="get_started">Get Started</string>
+
+    <!-- Home: top bar -->
+    <string name="cd_open_library">Open all apps</string>
+    <string name="cd_search">Search</string>
+    <string name="cd_settings">Settings</string>
+
+    <!-- Home: card stack + actions -->
+    <string name="cd_run_app">Run %1$s</string>
+    <string name="cd_create_app">Create a new app</string>
+    <string name="card_position">App %1$d of %2$d</string>
+    <string name="action_next_app">Show next app</string>
+</resources>
