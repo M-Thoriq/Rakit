@@ -5,13 +5,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -49,7 +54,7 @@ import kotlin.time.Duration.Companion.milliseconds
 const val ShowcaseDelayMillis = 700L
 
 /**
- * Layar Home. Semua aksi di-hoist sebagai callback; untuk sekarang default-nya no-op (UI saja).
+ * Layar Home menampilkan kartu atau empty state; navigasi dan data di-hoist melalui callback.
  *
  * @param showOnboarding true untuk pengguna yang belum menyelesaikan showcase: tombol "+" disorot
  * dan pengguna diarahkan membuat mini app pertama. Hanya menekan tombol yang disorot yang
@@ -58,7 +63,7 @@ const val ShowcaseDelayMillis = 700L
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
-    apps: List<MiniApp> = SampleMiniApps,
+    apps: List<MiniApp> = emptyList(),
     showOnboarding: Boolean = false,
     onOnboardingCompleted: () -> Unit = {},
     onOpenLibrary: () -> Unit = {},
@@ -101,12 +106,16 @@ fun HomeScreen(
             ) {
                 HomeTopBar(onOpenLibrary, onSearch, onOpenSettings)
 
-                CyclingCardStack(
-                    items = apps,
-                    itemKey = { it.id },
-                    state = stackState,
-                ) { app, isTop ->
-                    AppCard(app = app, isTop = isTop, onRun = { onRunApp(app) })
+                if (apps.isEmpty()) {
+                    EmptyMiniAppsState(Modifier.weight(1f).fillMaxWidth())
+                } else {
+                    CyclingCardStack(
+                        items = apps,
+                        itemKey = { it.id },
+                        state = stackState,
+                    ) { app, isTop ->
+                        AppCard(app = app, isTop = isTop, onRun = { onRunApp(app) })
+                    }
                 }
 
                 BevelIconButton(
@@ -143,6 +152,42 @@ fun HomeScreen(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun EmptyMiniAppsState(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.padding(horizontal = 32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Surface(
+            modifier = Modifier.size(80.dp),
+            shape = RoundedCornerShape(28.dp),
+            color = RakitColors.Peach,
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_plus),
+                    contentDescription = null,
+                    tint = RakitColors.Brown,
+                    modifier = Modifier.size(32.dp),
+                )
+            }
+        }
+        Spacer(Modifier.size(24.dp))
+        Text(
+            text = stringResource(R.string.home_empty_title),
+            style = MaterialTheme.typography.headlineSmall,
+            color = RakitColors.Brown,
+        )
+        Spacer(Modifier.size(8.dp))
+        Text(
+            text = stringResource(R.string.home_empty_description),
+            style = MaterialTheme.typography.bodyMedium,
+            color = RakitColors.Brown,
+        )
     }
 }
 
@@ -205,4 +250,10 @@ private fun BottomGlow(modifier: Modifier = Modifier) {
 @Composable
 private fun HomeScreenPreview() {
     RakitTheme { HomeScreen() }
+}
+
+@Preview(showBackground = true, widthDp = 390, heightDp = 844)
+@Composable
+private fun HomeScreenWithAppsPreview() {
+    RakitTheme { HomeScreen(apps = SampleMiniApps) }
 }

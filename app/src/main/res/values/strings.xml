@@ -13,9 +13,27 @@
 
     <!-- Home: card stack + actions -->
     <string name="cd_run_app">Run %1$s</string>
-    <string name="cd_create_app">Create a new app</string>
+    <string name="cd_create_app">Buat MiniApp baru</string>
     <string name="card_position">App %1$d of %2$d</string>
     <string name="action_next_app">Show next app</string>
+
+    <!-- Home: empty state -->
+    <string name="home_empty_title">Belum ada MiniApp</string>
+    <string name="home_empty_description">Ketuk tombol + di bawah untuk membuat MiniApp pertamamu. MiniApp yang kamu buat akan muncul di sini.</string>
+
+    <!-- Create MiniApp -->
+    <string name="create_mini_app_title">Buat MiniApp</string>
+    <string name="create_mini_app_heading">Mulai dengan ide sederhana</string>
+    <string name="create_mini_app_description">Beri nama dan pilih warna untuk kartu MiniApp-mu.</string>
+    <string name="create_mini_app_cancel">Batal</string>
+    <string name="create_mini_app_name_label">Nama MiniApp</string>
+    <string name="create_mini_app_name_placeholder">Contoh: Catatan belanja</string>
+    <string name="create_mini_app_name_counter">%1$d/%2$d karakter</string>
+    <string name="create_mini_app_color_label">Warna kartu</string>
+    <string name="mini_app_color_orange">Oranye</string>
+    <string name="mini_app_color_green">Hijau</string>
+    <string name="mini_app_color_blue">Biru</string>
+    <string name="create_mini_app_submit">Buat MiniApp</string>
 
     <!-- Home: showcase pengguna baru -->
     <string name="showcase_create_title">Build your first mini app</string>
