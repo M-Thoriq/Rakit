@@ -16,4 +16,8 @@
     <string name="cd_create_app">Create a new app</string>
     <string name="card_position">App %1$d of %2$d</string>
     <string name="action_next_app">Show next app</string>
+
+    <!-- Home: showcase pengguna baru -->
+    <string name="showcase_create_title">Build your first mini app</string>
+    <string name="showcase_create_body">Tap + to snap blocks together and make your first card.</string>
 </resources>

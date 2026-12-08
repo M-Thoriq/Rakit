@@ -11,7 +11,14 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.BlurredEdgeTreatment
@@ -22,6 +29,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.canopas.lib.showcase.IntroShowcase
+import com.canopas.lib.showcase.component.ShowcaseStyle
+import com.canopas.lib.showcase.component.rememberIntroShowcaseState
 import com.thoriiiq.rakit.ui.home.SampleMiniApps
 import com.thoriiiq.rakit.R
 import com.thoriiiq.rakit.ui.components.BevelIconButton
@@ -33,14 +43,24 @@ import com.thoriiiq.rakit.ui.components.rememberCyclingCardStackState
 import com.thoriiiq.rakit.ui.theme.RakitColors
 import com.thoriiiq.rakit.ui.theme.RakitTheme
 import com.thoriiiq.rakit.ui.util.rememberEdgePadding
+import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
+
+const val ShowcaseDelayMillis = 700L
 
 /**
  * Layar Home. Semua aksi di-hoist sebagai callback; untuk sekarang default-nya no-op (UI saja).
+ *
+ * @param showOnboarding true untuk pengguna yang belum menyelesaikan showcase: tombol "+" disorot
+ * dan pengguna diarahkan membuat mini app pertama. Hanya menekan tombol yang disorot yang
+ * menyelesaikannya, dan saat itu [onOnboardingCompleted] lalu [onCreateApp] dipanggil.
  */
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
     apps: List<MiniApp> = SampleMiniApps,
+    showOnboarding: Boolean = false,
+    onOnboardingCompleted: () -> Unit = {},
     onOpenLibrary: () -> Unit = {},
     onSearch: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
@@ -49,36 +69,79 @@ fun HomeScreen(
 ) {
     val edge = rememberEdgePadding()
     val stackState = rememberCyclingCardStackState()
+    val showcaseState = rememberIntroShowcaseState()
 
-    Box(modifier.fillMaxSize().background(RakitColors.Cream)) {
-//        BottomGlow(Modifier.align(Alignment.BottomCenter))
-        BottomGlow(Modifier.align(Alignment.TopCenter))
+    var showcaseReady by remember { mutableStateOf(false) }
+    LaunchedEffect(showOnboarding) {
+        if (showOnboarding) {
+            delay(ShowcaseDelayMillis.milliseconds)
+            showcaseReady = true
+        } else {
+            showcaseReady = false
+        }
+    }
 
-        Column(
-            modifier = Modifier.fillMaxSize().padding(edge),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween,
-        ) {
-            HomeTopBar(onOpenLibrary, onSearch, onOpenSettings)
+    IntroShowcase(
+        showIntroShowCase = showOnboarding && showcaseReady,
+        onShowCaseCompleted = {
+            onOnboardingCompleted()
+            // Showcase menahan tap, jadi tombol "+" sendiri tidak terpanggil: lanjutkan aksinya di sini.
+            onCreateApp()
+        },
+        state = showcaseState,
+        dismissOnClickOutside = false,
+    ) {
+        Box(modifier.fillMaxSize().background(RakitColors.Cream)) {
+            BottomGlow(Modifier.align(Alignment.TopCenter))
 
-            CyclingCardStack(
-                items = apps,
-                itemKey = { it.id },
-                state = stackState,
-            ) { app, isTop ->
-                AppCard(app = app, isTop = isTop, onRun = { onRunApp(app) })
+            Column(
+                modifier = Modifier.fillMaxSize().padding(edge),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceBetween,
+            ) {
+                HomeTopBar(onOpenLibrary, onSearch, onOpenSettings)
+
+                CyclingCardStack(
+                    items = apps,
+                    itemKey = { it.id },
+                    state = stackState,
+                ) { app, isTop ->
+                    AppCard(app = app, isTop = isTop, onRun = { onRunApp(app) })
+                }
+
+                BevelIconButton(
+                    onClick = onCreateApp,
+                    icon = painterResource(R.drawable.ic_plus),
+                    contentDescription = stringResource(R.string.cd_create_app),
+                    modifier = Modifier.introShowCaseTarget(
+                        index = 0,
+                        style = ShowcaseStyle.Default.copy(
+                            backgroundColor = RakitColors.Brown,
+                            backgroundAlpha = 0.96f,
+                            targetCircleColor = RakitColors.Peach,
+                        ),
+                        content = {
+                            Column {
+                                Text(
+                                    text = stringResource(R.string.showcase_create_title),
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    color = RakitColors.Cream,
+                                )
+                                Text(
+                                    text = stringResource(R.string.showcase_create_body),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = RakitColors.Peach,
+                                )
+                            }
+                        },
+                    ),
+                    size = 72.dp,
+                    iconSize = 32.dp,
+                    containerColor = RakitColors.Brown,
+                    ringColor = RakitColors.Brown,
+                    shadowElevation = 3.dp,
+                )
             }
-
-            BevelIconButton(
-                onClick = onCreateApp,
-                icon = painterResource(R.drawable.ic_plus),
-                contentDescription = stringResource(R.string.cd_create_app),
-                size = 72.dp,
-                iconSize = 32.dp,
-                containerColor = RakitColors.Brown,
-                ringColor = RakitColors.Brown,
-                shadowElevation = 3.dp,
-            )
         }
     }
 }
